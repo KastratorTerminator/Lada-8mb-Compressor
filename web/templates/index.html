@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8MB Local Compressor - Fast Target Video Compression</title>
+  <meta name="description" content="Local, offline, command-line and web-based 8MB video compressor for Discord and web sharing.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="background-glow glow-1"></div>
+  <div class="background-glow glow-2"></div>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-badge">8MB</span>
+        <span class="logo-text">LOCAL STUDIO</span>
+      </div>
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        <span class="status-label">FFMPEG 2-PASS ENGINE ACTIVE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- Step 1: Upload / Dropzone -->
+    <section id="uploadSection" class="card dropzone-card">
+      <div id="dropzone" class="dropzone">
+        <input type="file" id="fileInput" accept="video/*" class="file-hidden">
+        <div class="dropzone-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <h2 class="dropzone-title">Drag & Drop Any Video Here</h2>
+        <p class="dropzone-subtitle">MP4, MKV, MOV, WEBM, AVI • Zero upload limits • 100% Private & Local</p>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+          Browse Local Video
+        </button>
+      </div>
+
+      <div class="divider">
+        <span>OR ENTER LOCAL FILE PATH</span>
+      </div>
+
+      <div class="local-path-bar">
+        <input type="text" id="localPathInput" placeholder="C:\Users\...\Videos\clip.mp4" spellcheck="false">
+        <button type="button" id="btnLoadPath" class="btn btn-secondary">Load Video</button>
+      </div>
+    </section>
+
+    <!-- Step 2: Editor / Studio (Initially Hidden) -->
+    <section id="editorSection" class="card editor-card hidden">
+      <div class="editor-header">
+        <div class="video-meta-badge">
+          <span class="filename" id="metaFilename">video.mp4</span>
+          <span class="tag" id="metaOriginalSize">0.0 MB</span>
+          <span class="tag" id="metaResolution">1920x1080</span>
+          <span class="tag" id="metaDuration">00:00</span>
+        </div>
+        <button type="button" id="btnResetVideo" class="btn btn-sm btn-ghost">Change File</button>
+      </div>
+
+      <div class="editor-grid">
+        <!-- Left: Preview & Trimmer -->
+        <div class="editor-left">
+          <div class="preview-wrapper">
+            <video id="videoPreview" controls playsinline></video>
+          </div>
+
+          <div class="trim-panel">
+            <div class="trim-header">
+              <span class="section-label">TRIM CLIP (OPTIONAL)</span>
+              <span class="trim-duration-badge" id="trimDurationLabel">Duration: 00:00</span>
+            </div>
+            <div class="trim-controls">
+              <div class="time-field">
+                <label>Start Time (s)</label>
+                <div class="input-with-btn">
+                  <input type="number" id="trimStart" value="0.0" min="0" step="0.5">
+                  <button type="button" id="btnSetStart" class="btn btn-xs" title="Set to current video playhead">Mark</button>
+                </div>
+              </div>
+              <div class="time-field">
+                <label>End Time (s)</label>
+                <div class="input-with-btn">
+                  <input type="number" id="trimEnd" value="0.0" min="0" step="0.5">
+                  <button type="button" id="btnSetEnd" class="btn btn-xs" title="Set to current video playhead">Mark</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Compression Settings -->
+        <div class="editor-right">
+          <!-- Target Size Selector -->
+          <div class="setting-group">
+            <label class="setting-title">TARGET FILE SIZE</label>
+            <div class="size-presets">
+              <button type="button" class="preset-pill active" data-size="8">
+                <span class="pill-title">8 MB</span>
+                <span class="pill-desc">Discord Free</span>
+              </button>
+              <button type="button" class="preset-pill" data-size="25">
+                <span class="pill-title">25 MB</span>
+                <span class="pill-desc">Discord Nitro</span>
+              </button>
+              <button type="button" class="preset-pill" data-size="50">
+                <span class="pill-title">50 MB</span>
+                <span class="pill-desc">High Quality</span>
+              </button>
+              <button type="button" class="preset-pill" data-size="100">
+                <span class="pill-title">100 MB</span>
+                <span class="pill-desc">Maximum</span>
+              </button>
+            </div>
+            <div class="custom-size-box">
+              <span>Or Custom Size:</span>
+              <input type="number" id="customSizeInput" min="0.5" max="2000" step="0.5" placeholder="e.g. 15">
+              <span>MB</span>
+            </div>
+          </div>
+
+          <!-- Resolution Downscale -->
+          <div class="setting-group">
+            <label class="setting-title">OUTPUT RESOLUTION</label>
+            <div class="select-wrapper">
+              <select id="resolutionSelect">
+                <option value="auto" selected>Auto Scale (Calculates optimal Bit-Per-Pixel)</option>
+                <option value="original">Original Resolution</option>
+                <option value="1080p">1080p (Full HD)</option>
+                <option value="720p">720p (HD)</option>
+                <option value="480p">480p (Standard)</option>
+                <option value="360p">360p (Ultra Compact)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Audio Options -->
+          <div class="setting-group">
+            <label class="setting-title">AUDIO SETTINGS</label>
+            <div class="toggle-group">
+              <label class="switch-label">
+                <input type="checkbox" id="muteAudioCheck">
+                <span class="switch-slider"></span>
+                <span>Mute / Remove Audio (Allocates 100% bits to video)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Budget Strategy Preview Box -->
+          <div class="budget-card">
+            <div class="budget-row">
+              <span>Video Bitrate:</span>
+              <strong id="budgetVideoBitrate">-- kbps</strong>
+            </div>
+            <div class="budget-row">
+              <span>Audio Bitrate:</span>
+              <strong id="budgetAudioBitrate">-- kbps</strong>
+            </div>
+            <div class="budget-row">
+              <span>Target Output Size:</span>
+              <strong id="budgetEstimatedSize" class="highlight-cyan">8.00 MB</strong>
+            </div>
+            <div class="budget-row">
+              <span>Output Folder:</span>
+              <strong id="budgetOutputDir" style="font-size: 11px; font-family: var(--font-mono); color: var(--accent-cyan); word-break: break-all;">...</strong>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button type="button" id="btnCompress" class="btn btn-action">
+            <span class="btn-text">Compress to 8 MB Now</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Progress Modal/Panel (Initially Hidden) -->
+    <section id="progressSection" class="card progress-card hidden">
+      <div class="progress-container">
+        <h3 class="progress-title">Compressing Video</h3>
+        <p class="progress-status" id="progressStatusText">Running Pass 1 of 2 (Frame & Bitrate Analysis)...</p>
+
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+        </div>
+
+        <div class="progress-metrics">
+          <div class="metric">
+            <span class="metric-label">PROGRESS</span>
+            <span class="metric-val" id="metricPercent">0.0%</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">ENCODING SPEED</span>
+            <span class="metric-val" id="metricSpeed">0.0x</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">ESTIMATED TIME</span>
+            <span class="metric-val" id="metricEta">--:--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 4: Finished Result Card (Initially Hidden) -->
+    <section id="resultSection" class="card result-card hidden">
+      <div class="result-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+
+      <h2 class="result-title">Compression Complete!</h2>
+      <p class="result-subtitle">Ready to send directly on Discord or embed anywhere.</p>
+
+      <div class="stats-comparison">
+        <div class="stat-box">
+          <span class="stat-label">ORIGINAL</span>
+          <span class="stat-value" id="resOriginalMb">0.0 MB</span>
+        </div>
+        <div class="stat-arrow">➔</div>
+        <div class="stat-box highlight">
+          <span class="stat-label">COMPRESSED</span>
+          <span class="stat-value" id="resCompressedMb">0.0 MB</span>
+        </div>
+        <div class="stat-reduction-badge" id="resSavings">
+          -0% SAVED
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <a id="btnDownload" href="#" class="btn btn-primary btn-lg" download>
+          Download Compressed MP4
+        </a>
+        <button type="button" id="btnRevealExplorer" class="btn btn-secondary btn-lg">
+          Show in File Explorer
+        </button>
+        <button type="button" id="btnCompressAnother" class="btn btn-ghost">
+          Compress Another Video
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Local 8MB Video Compressor • Powered by FFmpeg 2-Pass libx264 • Zero Telemetry</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

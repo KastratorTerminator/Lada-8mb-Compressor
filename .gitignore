@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+temp_uploads/
+compressed_outputs*/
+*.exe
+build/
+dist/
+*.spec
